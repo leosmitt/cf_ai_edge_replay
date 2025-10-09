@@ -1,0 +1,22 @@
+# EdgeReplay — AI-Assisted Development Prompts
+
+## 1
+I'm building a distributed load testing tool on Cloudflare for an internship application. 
+MVP Goal: Test a URL from multiple regions and collect performance metrics. 
+Stack:
+- Cloudflare Workers (API)
+- Workflows (orchestration)
+- Durable Objects (execute tests per region)
+- Workers AI with Llama 3.3 (analysis - later) 
+
+What I need right now: Create the basic wrangler.toml and project structure for a Worker that uses Workflows and Durable Objects.
+
+Then create a simple Durable Object called RegionCoordinator that can:      
+1. Accept a target URL and test duration
+2. Make HTTP requests every 100ms for the specified duration
+3. Collect latency and status codes
+4. Return the results Keep it simple - no WebSockets or AI yet, just the core load testing logic.
+
+
+## 2
+Now create a Workflow that spawns multiple RegionCoordinator Durable Objects for different regions (IAD, LHR, SIN) and aggregates their results.
