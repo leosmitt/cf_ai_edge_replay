@@ -58,8 +58,8 @@ export default {
 
         // Create and run the workflow
         const workflowId = `test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-        
-        let instance = await env.WORKFLOWS.create({
+
+        await env.WORKFLOWS.create({
           id: workflowId,
           params: {
             targetUrl,
@@ -68,8 +68,19 @@ export default {
           }
         });
 
-        // Wait for workflow to complete and get results
-        const results = await instance.wait();
+        const instance = await env.WORKFLOWS.get(workflowId);
+        
+        let status = await instance.status();
+        while (status.status === 'running' || status.status === 'queued' || status.status === 'waiting') {
+          await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second
+          status = await instance.status();
+        }
+        
+        if (status.status === 'errored') {
+          throw new Error(status.error || 'Workflow failed');
+        }
+        
+        const results = status.output;
 
         return new Response(JSON.stringify({
           workflowId,
