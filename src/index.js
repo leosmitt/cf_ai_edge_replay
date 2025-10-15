@@ -72,7 +72,7 @@ export default {
         
         let status = await instance.status();
         while (status.status === 'running' || status.status === 'queued' || status.status === 'waiting') {
-          await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second
+          await new Promise(resolve => setTimeout(resolve, 1000));
           status = await instance.status();
         }
         
@@ -84,60 +84,6 @@ export default {
 
         return new Response(JSON.stringify({
           workflowId,
-          results
-        }), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-
-      } catch (error) {
-        return new Response(JSON.stringify({ 
-          error: 'Failed to start test',
-          message: error.message 
-        }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-    }
-
-    // Route: Start a simple single-region test (legacy endpoint)
-    if (url.pathname === '/api/test/simple' && request.method === 'POST') {
-      try {
-        const body = await request.json();
-        const { targetUrl, duration = 10, region = 'auto' } = body;
-
-        // Validate inputs
-        if (!targetUrl) {
-          return new Response(JSON.stringify({ error: 'targetUrl is required' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-          });
-        }
-
-        if (duration < 1 || duration > 60) {
-          return new Response(JSON.stringify({ error: 'duration must be between 1-60 seconds' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-          });
-        }
-
-        // Create unique ID for this test
-        const testId = `test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-
-        // Get Durable Object stub
-        const id = env.REGION_COORDINATOR.idFromName(testId);
-        const stub = env.REGION_COORDINATOR.get(id);
-
-        // Start the load test
-        const response = await stub.fetch(new Request('https://fake-host/start', {
-          method: 'POST',
-          body: JSON.stringify({ targetUrl, duration })
-        }));
-
-        const results = await response.json();
-
-        return new Response(JSON.stringify({
-          testId,
           results
         }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }

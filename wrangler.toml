@@ -1,6 +1,6 @@
 name = "cf_ai_edge-replay"
 main = "src/index.js"
-compatibility_date = "2025-10-10"
+compatibility_date = "2025-10-08"
 
 # Durable Objects binding
 [[durable_objects.bindings]]
@@ -14,10 +14,10 @@ binding = "WORKFLOWS"
 name = "load-test-workflow"
 class_name = "LoadTestWorkflow"
 
-# Workers AI binding (will add later)
-# [ai]
-# binding = "AI"
+# Workers AI binding
+[ai]
+binding = "AI"
 
 [[migrations]]
-tag = "v2"
+tag = "v1"
 new_sqlite_classes = ["RegionCoordinator"]

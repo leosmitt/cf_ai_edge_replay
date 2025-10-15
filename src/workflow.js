@@ -4,6 +4,7 @@
  */
 
 import { WorkflowEntrypoint } from 'cloudflare:workers';
+import { AIAnalyzer } from './ai.js';
 
 export class LoadTestWorkflow extends WorkflowEntrypoint {
   async run(event, step) {
@@ -99,7 +100,14 @@ export class LoadTestWorkflow extends WorkflowEntrypoint {
       return aggregated;
     });
 
-    console.log(`Multi-region test complete. Successful regions: ${aggregatedResults.successfulRegions}/${aggregatedResults.totalRegions}`);
+    // Step 4: Generate AI analysis
+    const aiAnalyzer = new AIAnalyzer(this.env);
+     const aiAnalysis = await step.do('generate-ai-analysis', async () => {
+      if (aggregatedResults.successfulRegions === 0) return { summary: 'All regions failed.', insights: [] };
+      return await aiAnalyzer.generateAnalysis(aggregatedResults);
+    });
+
+    aggregatedResults.aiAnalysis = aiAnalysis;
 
     return aggregatedResults;
   }
