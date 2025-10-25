@@ -30,3 +30,6 @@ Add Workers AI to analyze the aggregated results and generate a plain English su
 
 ## 5 
 Create a frontend and help me implement it
+
+##
+How do I use this frontend in cloudflare pages
